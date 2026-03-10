@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexaShop — Discover Something Amazing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="store.css">
+</head>
+<body>
+
+  <!-- Aurora canvas background -->
+  <canvas id="aurora-canvas" style="position:fixed;inset:0;z-index:0;pointer-events:none;"></canvas>
+  <!-- Film grain -->
+  <div aria-hidden="true" style="position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0.45;mix-blend-mode:overlay;background-image:url(&quot;data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E&quot;);background-size:180px;"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="s-toast" role="alert" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Cart Overlay -->
+  <div class="cart-overlay" id="cart-overlay" aria-hidden="true"></div>
+
+  <!-- Cart Sidebar -->
+  <aside class="cart-sidebar" id="cart-sidebar" aria-label="Shopping cart">
+    <div class="cart-header">
+      <div class="cart-title">
+        <i class="fas fa-bag-shopping"></i>
+        <span>Your Cart</span>
+        <span class="cart-header-count" id="cart-header-count">0</span>
+      </div>
+      <button class="cart-close-btn" id="cart-close" aria-label="Close cart">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Cart Items Scroll Area -->
+    <div class="cart-items-wrap" id="cart-items-wrap">
+      <!-- Injected by JS -->
+    </div>
+
+    <!-- Cart Footer -->
+    <div class="cart-footer" id="cart-footer">
+      <div class="cart-subtotal">
+        <span>Subtotal</span>
+        <span id="cart-subtotal">$0.00</span>
+      </div>
+      <div class="cart-tax-note">Taxes &amp; shipping calculated at checkout</div>
+      <button class="btn-checkout" id="btn-checkout">
+        <i class="fas fa-lock"></i> Secure Checkout
+      </button>
+      <button class="btn-continue" id="btn-continue">
+        <i class="fas fa-arrow-left"></i> Continue Shopping
+      </button>
+    </div>
+  </aside>
+
+  <!-- Header -->
+  <header class="store-header" id="store-header">
+    <div class="container header-inner">
+      <a class="logo" href="../index.html">
+        <div class="logo-mark">N</div>
+        <span class="logo-name">NexaShop</span>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="header-search-wrap">
+        <i class="fas fa-magnifying-glass header-search-icon"></i>
+        <input type="search" id="store-search" class="header-search"
+          placeholder="Search products…" aria-label="Search products">
+      </div>
+
+      <!-- Right Actions -->
+      <div class="header-actions">
+        <a href="../admin/index.html" class="nav-link" title="Go to Admin">
+          <i class="fas fa-sliders"></i>
+        </a>
+        <button class="cart-toggle-btn" id="cart-toggle" aria-label="Open cart" aria-expanded="false">
+          <i class="fas fa-bag-shopping"></i>
+          <span class="cart-badge" id="cart-badge" aria-label="Items in cart">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="store-main container">
+
+    <!-- Hero Banner -->
+    <section class="store-hero">
+      <div class="hero-content">
+        <p class="hero-eyebrow">New arrivals every week</p>
+        <h1 class="hero-title">Discover Something <span>Amazing</span></h1>
+        <p class="hero-sub">Shop from our curated collection of premium products with real-time stock updates.</p>
+      </div>
+      <div class="hero-shapes" aria-hidden="true">
+        <div class="hs hs-1"></div>
+        <div class="hs hs-2"></div>
+        <div class="hs hs-3"></div>
+      </div>
+    </section>
+
+    <!-- Filter Bar -->
+    <section class="filter-bar" aria-label="Product filters">
+      <div class="filter-left">
+        <div id="category-chips" class="category-chips" role="group" aria-label="Filter by category">
+          <button class="chip chip-active" data-category="" aria-pressed="true">All</button>
+          <!-- More chips injected by JS -->
+        </div>
+      </div>
+      <div class="filter-right">
+        <div class="sort-wrap">
+          <i class="fas fa-sort sort-icon"></i>
+          <select id="sort-select" class="sort-select" aria-label="Sort products">
+            <option value="default">Featured</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+            <option value="name-asc">Name: A → Z</option>
+            <option value="stock-desc">Most Stock</option>
+          </select>
+        </div>
+        <span class="results-count" id="results-count">0 products</span>
+      </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="products-section" aria-label="Product listings">
+      <div class="products-grid" id="products-grid">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Checkout Success Modal -->
+  <div class="modal-backdrop" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-heading">
+    <div class="modal-card success-modal">
+      <div class="success-anim" aria-hidden="true">
+        <div class="success-ring"></div>
+        <i class="fas fa-check success-check"></i>
+      </div>
+      <h2 class="modal-heading" id="checkout-heading">Order Placed!</h2>
+      <p class="modal-desc" id="checkout-desc">Thank you for your purchase. Your order is being processed.</p>
+      <button class="btn btn-primary" id="checkout-close">
+        <i class="fas fa-arrow-right"></i> Continue Shopping
+      </button>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script>
+  // Aurora background
+  (function(){
+    var c=document.getElementById('aurora-canvas'),ctx=c.getContext('2d');
+    var B=[{r:124,g:58,b:237,rad:380,sp:0.55},{r:236,g:72,b:153,rad:320,sp:0.42},{r:6,g:182,b:212,rad:280,sp:0.38},{r:139,g:92,b:246,rad:350,sp:0.48}];
+    var bs=[];
+    function rsz(){c.width=innerWidth;c.height=innerHeight;}
+    function init(){bs=B.map(function(b){return{...b,x:Math.random()*c.width,y:Math.random()*c.height,vx:(Math.random()-.5)*b.sp,vy:(Math.random()-.5)*b.sp,w:Math.random()*Math.PI*2};});}
+    function draw(){
+      ctx.fillStyle='#07071a';ctx.fillRect(0,0,c.width,c.height);
+      bs.forEach(function(b){
+        b.w+=0.009;b.x+=b.vx+Math.sin(b.w)*0.3;b.y+=b.vy+Math.cos(b.w)*0.3;
+        var p=b.rad;
+        if(b.x<-p)b.x=c.width+p;if(b.x>c.width+p)b.x=-p;
+        if(b.y<-p)b.y=c.height+p;if(b.y>c.height+p)b.y=-p;
+        var gr=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.rad);
+        gr.addColorStop(0,'rgba('+b.r+','+b.g+','+b.b+',0.14)');
+        gr.addColorStop(0.5,'rgba('+b.r+','+b.g+','+b.b+',0.05)');
+        gr.addColorStop(1,'rgba('+b.r+','+b.g+','+b.b+',0)');
+        ctx.fillStyle=gr;ctx.fillRect(0,0,c.width,c.height);
+      });
+      requestAnimationFrame(draw);
+    }
+    rsz();init();draw();
+    window.addEventListener('resize',rsz,{passive:true});
+  })();
+  </script>
+</body>
+</html>

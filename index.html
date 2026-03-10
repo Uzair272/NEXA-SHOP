@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexaShop — Full-Stack E-Commerce Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <style>
+    /* ============================================================
+       NEXASHOP  —  CINEMATIC LANDING PAGE
+       Animated aurora canvas · Grain film overlay · Story sections
+       ============================================================ */
+
+    /* ---------- Reset & Vars ---------- */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --bg:      #050510;
+      --purple:  #7c3aed;
+      --violet:  #8b5cf6;
+      --purple-l:#a78bfa;
+      --pink:    #ec4899;
+      --rose:    #f43f5e;
+      --cyan:    #06b6d4;
+      --amber:   #f59e0b;
+      --green:   #22c55e;
+      --text:    #f8fafc;
+      --text-2:  #94a3b8;
+      --text-3:  #475569;
+      --border:  rgba(255,255,255,0.08);
+      --ease:    cubic-bezier(0.4,0,0.2,1);
+      --ease-back: cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ---------- Canvas BG + Grain ---------- */
+    #aurora-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* SVG grain noise filter */
+    .grain {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.55;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px;
+      mix-blend-mode: overlay;
+    }
+
+    /* ---------- Scrollbar ---------- */
+    ::-webkit-scrollbar            { width: 4px; }
+    ::-webkit-scrollbar-track      { background: var(--bg); }
+    ::-webkit-scrollbar-thumb      { background: rgba(124,58,237,0.5); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover{ background: var(--purple-l); }
+
+    /* ---------- Utility ---------- */
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 2rem; }
+    .grad-text {
+      background: linear-gradient(135deg, var(--purple-l) 20%, var(--pink) 80%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .grad-text-2 {
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--purple-l) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ---------- Reveal on scroll ---------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.35s; }
+    .reveal-delay-4 { transition-delay: 0.5s; }
+
+    /* =====================
+       NAVIGATION
+       ===================== */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+      padding: 1.25rem 0;
+      transition: background 0.4s, padding 0.4s, box-shadow 0.4s;
+    }
+    .nav.scrolled {
+      background: rgba(5,5,16,0.82);
+      backdrop-filter: blur(24px);
+      padding: 0.75rem 0;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px; text-decoration: none;
+    }
+    .logo-mark {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1.1rem; color: #fff;
+      box-shadow: 0 0 20px rgba(124,58,237,0.6);
+      flex-shrink: 0;
+    }
+    .logo-name {
+      font-size: 1.2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--purple-l), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-links { display: flex; gap: 4px; align-items: center; }
+    .nav-link {
+      text-decoration: none; color: rgba(248,250,252,0.6);
+      font-size: 0.875rem; font-weight: 500;
+      padding: 7px 15px; border-radius: 8px;
+      transition: all 0.2s; letter-spacing: 0.01em;
+    }
+    .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+    .nav-cta {
+      text-decoration: none; color: #fff;
+      background: linear-gradient(135deg, var(--purple), var(--violet));
+      padding: 8px 18px; border-radius: 8px;
+      font-size: 0.875rem; font-weight: 600;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.4);
+      transition: all 0.2s;
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,58,237,0.6); }
+
+    /* =====================
+       HERO SECTION
+       ===================== */
+    .hero {
+      position: relative; z-index: 2;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      overflow: hidden;
+    }
+
+    /* Hero badge */
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(124,58,237,0.1);
+      border: 1px solid rgba(124,58,237,0.28);
+      color: var(--purple-l);
+      font-size: 0.75rem; font-weight: 700;
+      padding: 6px 16px; border-radius: 99px;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-bottom: 2rem;
+      animation: fadeDown 0.8s var(--ease-back) both;
+    }
+    .hero-badge-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--purple-l);
+      animation: glowPulse 2s infinite;
+    }
+    @keyframes glowPulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(167,139,250,0.6); }
+      50%      { box-shadow: 0 0 0 6px rgba(167,139,250,0); }
+    }
+
+    /* Hero heading */
+    .hero-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(3.2rem, 8vw, 7rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.9s 0.15s var(--ease) both;
+    }
+    .hero-title em {
+      font-style: italic;
+      background: linear-gradient(135deg, var(--purple-l) 0%, var(--pink) 55%, var(--amber) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--text-2);
+      max-width: 600px;
+      line-height: 1.8;
+      margin-bottom: 3rem;
+      animation: fadeUp 0.9s 0.3s var(--ease) both;
+      font-weight: 400;
+    }
+
+    /* CTA buttons */
+    .hero-cta-row {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      justify-content: center; align-items: center;
+      margin-bottom: 4rem;
+      animation: fadeUp 0.9s 0.45s var(--ease) both;
+    }
+    .btn-glowing {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff; text-decoration: none;
+      font-weight: 700; font-size: 0.95rem; font-family: 'Inter', sans-serif;
+      box-shadow: 0 0 30px rgba(124,58,237,0.5), 0 4px 16px rgba(0,0,0,0.4);
+      transition: all 0.3s var(--ease);
+      border: none; cursor: pointer;
+      position: relative; overflow: hidden;
+    }
+    .btn-glowing::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--pink), var(--amber));
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .btn-glowing:hover { transform: translateY(-3px); box-shadow: 0 0 50px rgba(236,72,153,0.5), 0 8px 24px rgba(0,0,0,0.5); }
+    .btn-glowing:hover::before { opacity: 1; }
+    .btn-glowing span { position: relative; z-index: 1; }
+    .btn-glowing i    { position: relative; z-index: 1; }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(248,250,252,0.8);
+      text-decoration: none;
+      font-weight: 600; font-size: 0.95rem;
+      transition: all 0.3s;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); color: var(--text); transform: translateY(-2px); }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: var(--text-3); font-size: 0.75rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      animation: fadeUp 1s 0.7s var(--ease) both;
+    }
+    .scroll-mouse {
+      width: 22px; height: 34px; border-radius: 11px;
+      border: 2px solid rgba(255,255,255,0.18);
+      display: flex; justify-content: center; padding-top: 5px;
+    }
+    .scroll-dot {
+      width: 3px; height: 7px; background: var(--purple-l);
+      border-radius: 2px; animation: scrollDot 1.8s ease infinite;
+    }
+    @keyframes scrollDot {
+      0%   { transform: translateY(0); opacity: 1; }
+      60%  { transform: translateY(10px); opacity: 0; }
+      61%  { transform: translateY(0); opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    /* Floating hero cards */
+    .hero-cards {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+      z-index: -1;
+    }
+    .float-card {
+      position: absolute;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      backdrop-filter: blur(8px);
+      padding: 12px 16px;
+      font-size: 0.75rem;
+      color: var(--text-2);
+      display: flex; align-items: center; gap: 8px;
+      animation: floatCard 6s ease-in-out infinite;
+      white-space: nowrap;
+    }
+    .float-card i { font-size: 1rem; }
+    .fc-1 { top: 22%; left: 5%; animation-delay: 0s; }
+    .fc-2 { top: 30%; right: 4%; animation-delay: 1.5s; }
+    .fc-3 { bottom: 25%; left: 8%; animation-delay: 3s; }
+    .fc-4 { bottom: 30%; right: 6%; animation-delay: 4.5s; }
+    @keyframes floatCard {
+      0%,100% { transform: translateY(0) rotate(-1deg); }
+      50%      { transform: translateY(-12px) rotate(1deg); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* =====================
+       MARQUEE STRIP
+       ===================== */
+    .marquee-section {
+      position: relative; z-index: 2;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      overflow: hidden;
+      padding: 1rem 0;
+    }
+    .marquee-track {
+      display: flex; gap: 0;
+      animation: marqueeScroll 28s linear infinite;
+      width: max-content;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    @keyframes marqueeScroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .marquee-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0 2.5rem;
+      font-size: 0.8rem; font-weight: 600; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+    .marquee-item i { color: var(--purple-l); font-size: 0.95rem; }
+    .marquee-sep { color: var(--text-3); opacity: 0.4; }
+
+    /* =====================
+       STORY SECTION
+       ===================== */
+    .story-section {
+      position: relative; z-index: 2;
+      padding: 8rem 0;
+    }
+    .story-inner {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: center;
+    }
+    @media (max-width: 900px) { .story-inner { grid-template-columns: 1fr; gap: 3rem; } }
+
+    .story-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.12em;
+      color: var(--pink);
+      margin-bottom: 1.25rem;
+    }
+    .story-label::before {
+      content: ''; display: block;
+      width: 28px; height: 2px;
+      background: linear-gradient(90deg, var(--pink), transparent);
+    }
+
+    .story-heading {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .story-body {
+      color: var(--text-2);
+      font-size: 1.05rem;
+      line-height: 1.85;
+      margin-bottom: 2rem;
+    }
+
+    .story-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1.25rem; margin-top: 2.5rem;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      transition: all 0.3s;
+    }
+    .stat-box:hover { background: rgba(124,58,237,0.06); border-color: rgba(124,58,237,0.3); transform: translateY(-3px); }
+    .stat-num {
+      font-size: 2rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--purple-l), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-desc { font-size: 0.8rem; color: var(--text-3); font-weight: 500; }
+
+    /* Story timeline (right side) */
+    .story-timeline { display: flex; flex-direction: column; gap: 0; }
+    .timeline-step {
+      display: flex; gap: 1.5rem;
+      padding-bottom: 2.5rem;
+      position: relative;
+    }
+    .timeline-step:last-child { padding-bottom: 0; }
+    .timeline-step:last-child .ts-line { display: none; }
+
+    .ts-left   { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    .ts-icon   {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+      background: rgba(124,58,237,0.12);
+      border: 1px solid rgba(124,58,237,0.25);
+      color: var(--purple-l);
+      position: relative; z-index: 1;
+    }
+    .ts-line   {
+      width: 2px; flex: 1; margin-top: 6px;
+      background: linear-gradient(180deg, rgba(124,58,237,0.3) 0%, rgba(236,72,153,0.1) 100%);
+    }
+    .ts-content { padding-top: 8px; }
+    .ts-step-num { font-size: 0.68rem; font-weight: 700; color: var(--purple-l); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+    .ts-title    { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .ts-desc     { font-size: 0.875rem; color: var(--text-2); line-height: 1.65; }
+
+    /* =====================
+       FEATURES BENTO GRID
+       ===================== */
+    .features-section {
+      position: relative; z-index: 2;
+      padding: 6rem 0;
+    }
+    .section-eyebrow {
+      text-align: center;
+      font-size: 0.72rem; font-weight: 700;
+      color: var(--cyan); text-transform: uppercase; letter-spacing: 0.12em;
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      text-align: center;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.75rem);
+      font-weight: 900; line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      text-align: center;
+      font-size: 1rem; color: var(--text-2);
+      max-width: 520px; margin: 0 auto 3.5rem;
+      line-height: 1.75;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: auto;
+      gap: 1rem;
+    }
+    .bento-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      overflow: hidden;
+      position: relative;
+      transition: all 0.4s var(--ease);
+    }
+    .bento-card:hover {
+      border-color: rgba(124,58,237,0.35);
+      background: rgba(124,58,237,0.05);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 1px rgba(124,58,237,0.2);
+    }
+    .bc-1 { grid-column: span 5; }
+    .bc-2 { grid-column: span 7; }
+    .bc-3 { grid-column: span 4; }
+    .bc-4 { grid-column: span 4; }
+    .bc-5 { grid-column: span 4; }
+
+    @media (max-width: 1000px) {
+      .bento-grid { grid-template-columns: 1fr 1fr; }
+      .bc-1,.bc-2,.bc-3,.bc-4,.bc-5 { grid-column: span 1; }
+      .bc-1 { grid-column: span 2; }
+    }
+    @media (max-width: 600px) {
+      .bento-grid { grid-template-columns: 1fr; }
+      .bc-1,.bc-2,.bc-3,.bc-4,.bc-5 { grid-column: span 1; }
+    }
+
+    .bento-icon {
+      width: 50px; height: 50px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; margin-bottom: 1.25rem;
+    }
+    .bi-purple { background: rgba(124,58,237,0.15); color: var(--purple-l); box-shadow: 0 0 16px rgba(124,58,237,0.2); }
+    .bi-pink   { background: rgba(236,72,153,0.15); color: #f9a8d4;         box-shadow: 0 0 16px rgba(236,72,153,0.2); }
+    .bi-cyan   { background: rgba(6,182,212,0.15);  color: #67e8f9;         box-shadow: 0 0 16px rgba(6,182,212,0.2); }
+    .bi-amber  { background: rgba(245,158,11,0.15); color: #fcd34d;         box-shadow: 0 0 16px rgba(245,158,11,0.2); }
+    .bi-green  { background: rgba(34,197,94,0.15);  color: #86efac;         box-shadow: 0 0 16px rgba(34,197,94,0.2); }
+
+    .bento-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .bento-desc  { font-size: 0.875rem; color: var(--text-2); line-height: 1.65; }
+
+    /* Wide bento card inner layout */
+    .bento-card.bc-2 { display: flex; flex-direction: column; }
+    .bento-wide-inner { display: flex; gap: 2rem; align-items: flex-start; }
+    @media (max-width: 600px) { .bento-wide-inner { flex-direction: column; } }
+
+    /* Decorative mini-table inside bento */
+    .mini-table {
+      flex: 1; min-width: 0;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .mt-header {
+      display: grid; grid-template-columns: 1fr auto auto;
+      gap: 8px; padding: 8px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.7rem; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .mt-row {
+      display: grid; grid-template-columns: 1fr auto auto;
+      gap: 8px; padding: 8px 12px;
+      font-size: 0.78rem; color: var(--text-2);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      transition: background 0.15s;
+    }
+    .mt-row:last-child { border-bottom: none; }
+    .mt-row:hover { background: rgba(255,255,255,0.03); color: var(--text); }
+    .mt-price { color: #86efac; font-weight: 600; }
+    .mt-stock { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.68rem; font-weight: 600; }
+    .s-ok  { background: rgba(34,197,94,0.12);  color: #86efac; }
+    .s-low { background: rgba(245,158,11,0.12); color: #fcd34d; }
+    .s-out { background: rgba(100,116,139,0.18); color: var(--text-3); }
+
+    .bento-glow {
+      position: absolute; pointer-events: none;
+      width: 200px; height: 200px; border-radius: 50%;
+      filter: blur(60px); opacity: 0.12;
+    }
+    .glow-purple { background: var(--purple); bottom: -40px; right: -40px; }
+    .glow-pink   { background: var(--pink);   top: -40px; right: -40px; }
+
+    /* =====================
+       PORTAL SHOWCASE
+       ===================== */
+    .portals-section {
+      position: relative; z-index: 2;
+      padding: 6rem 0;
+    }
+
+    .portal-showcase {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1.5rem; margin-top: 3.5rem;
+    }
+    @media (max-width: 800px) { .portal-showcase { grid-template-columns: 1fr; } }
+
+    .portal-card {
+      position: relative; overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      padding: 2.5rem;
+      text-decoration: none;
+      display: flex; flex-direction: column; gap: 1.5rem;
+      min-height: 380px;
+      transition: all 0.4s var(--ease);
+      background: rgba(255,255,255,0.025);
+    }
+    .portal-card::before {
+      content: ''; position: absolute;
+      inset: 0; opacity: 0; transition: opacity 0.4s;
+      border-radius: inherit;
+    }
+    .portal-card.admin::before { background: radial-gradient(ellipse at top right, rgba(124,58,237,0.15) 0%, transparent 60%); }
+    .portal-card.store::before { background: radial-gradient(ellipse at top right, rgba(236,72,153,0.15) 0%, transparent 60%); }
+    .portal-card:hover { transform: translateY(-8px); box-shadow: 0 30px 70px rgba(0,0,0,0.5); }
+    .portal-card.admin:hover { border-color: rgba(124,58,237,0.4); box-shadow: 0 30px 70px rgba(0,0,0,0.5), 0 0 0 1px rgba(124,58,237,0.15); }
+    .portal-card.store:hover { border-color: rgba(236,72,153,0.4); box-shadow: 0 30px 70px rgba(0,0,0,0.5), 0 0 0 1px rgba(236,72,153,0.15); }
+    .portal-card:hover::before { opacity: 1; }
+
+    .pc-icon {
+      width: 56px; height: 56px; border-radius: 15px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; flex-shrink: 0;
+    }
+    .pc-icon.admin { background: rgba(124,58,237,0.15); color: var(--purple-l); }
+    .pc-icon.store { background: rgba(236,72,153,0.15); color: #f9a8d4; }
+    .pc-label {
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+    .admin .pc-label { color: var(--purple-l); }
+    .store .pc-label { color: #f9a8d4; }
+    .pc-title { font-size: 1.5rem; font-weight: 800; color: var(--text); margin-bottom: 6px; letter-spacing: -0.02em; }
+    .pc-desc  { font-size: 0.9rem; color: var(--text-2); line-height: 1.7; }
+
+    .pc-bullets {
+      display: flex; flex-direction: column; gap: 8px;
+      margin-top: auto;
+    }
+    .pc-bullet {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.82rem; color: var(--text-2);
+    }
+    .pc-bullet i { font-size: 0.7rem; }
+    .admin .pc-bullet i { color: var(--purple-l); }
+    .store .pc-bullet i { color: #f9a8d4; }
+
+    .pc-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.875rem; font-weight: 700; border-radius: 10px;
+      padding: 11px 22px; text-decoration: none;
+      border: none; font-family: inherit; cursor: pointer;
+      transition: all 0.2s; align-self: flex-start;
+    }
+    .admin .pc-cta { background: rgba(124,58,237,0.15); color: var(--purple-l); border: 1px solid rgba(124,58,237,0.3); }
+    .admin .pc-cta:hover { background: rgba(124,58,237,0.3); transform: translateX(4px); }
+    .store .pc-cta { background: rgba(236,72,153,0.15); color: #f9a8d4; border: 1px solid rgba(236,72,153,0.3); }
+    .store .pc-cta:hover { background: rgba(236,72,153,0.3); transform: translateX(4px); }
+
+    /* Decorative mockup inside portal cards */
+    .pc-mockup {
+      position: absolute; bottom: -10px; right: -10px;
+      opacity: 0.06; font-size: 8rem; line-height: 1;
+      pointer-events: none;
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    .portal-card:hover .pc-mockup { opacity: 0.1; transform: scale(1.05) rotate(-5deg); }
+
+    /* =====================  
+       TECH SECTION
+       ===================== */
+    .tech-section {
+      position: relative; z-index: 2;
+      padding: 5rem 0 6rem;
+    }
+    .tech-inner {
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: rgba(255,255,255,0.025);
+      padding: 3.5rem;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .tech-inner::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, rgba(124,58,237,0.06) 0%, transparent 60%);
+    }
+    .tech-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700; margin-bottom: 0.75rem;
+      position: relative;
+    }
+    .tech-desc {
+      color: var(--text-2); font-size: 0.975rem;
+      max-width: 500px; margin: 0 auto 2.5rem; line-height: 1.75;
+      position: relative;
+    }
+    .tech-chips {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      justify-content: center; position: relative;
+    }
+    .tech-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 8px 18px; border-radius: 99px;
+      font-size: 0.8rem; font-weight: 600; color: var(--text-2);
+      transition: all 0.2s;
+    }
+    .tech-chip:hover { background: rgba(124,58,237,0.12); border-color: rgba(124,58,237,0.35); color: var(--purple-l); transform: translateY(-2px); }
+    .tech-chip i { font-size: 0.9rem; }
+
+    /* =====================
+       FINAL CTA
+       ===================== */
+    .final-cta {
+      position: relative; z-index: 2;
+      padding: 6rem 0 8rem;
+      text-align: center;
+    }
+    .final-cta-inner {
+      position: relative; overflow: hidden;
+      border-radius: 28px; padding: 5rem 2rem;
+      background: rgba(124,58,237,0.07);
+      border: 1px solid rgba(124,58,237,0.2);
+    }
+    .final-cta-inner::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 50%, rgba(124,58,237,0.12) 0%, transparent 60%),
+                  radial-gradient(ellipse at 70% 50%, rgba(236,72,153,0.08) 0%, transparent 60%);
+    }
+    .final-cta-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900; line-height: 1.1;
+      margin-bottom: 1rem; position: relative;
+      letter-spacing: -0.02em;
+    }
+    .final-cta-sub {
+      color: var(--text-2); font-size: 1.05rem;
+      max-width: 480px; margin: 0 auto 2.5rem;
+      line-height: 1.75; position: relative;
+    }
+    .final-cta-btns {
+      display: flex; gap: 1rem; justify-content: center;
+      flex-wrap: wrap; position: relative;
+    }
+
+    /* =====================
+       FOOTER
+       ===================== */
+    footer {
+      position: relative; z-index: 2;
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      background: rgba(0,0,0,0.2);
+    }
+    .footer-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-left {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .footer-copy { font-size: 0.8rem; color: var(--text-3); }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a { font-size: 0.8rem; color: var(--text-3); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--purple-l); }
+
+    /* =====================
+       RESPONSIVE
+       ===================== */
+    @media (max-width: 768px) {
+      .container { padding: 0 1.25rem; }
+      .nav-links .nav-link { display: none; }
+      .fc-1,.fc-2,.fc-3,.fc-4 { display: none; }
+      .story-stats { grid-template-columns: 1fr 1fr; }
+      .tech-inner { padding: 2.5rem 1.5rem; }
+    }
+    @media (max-width: 480px) {
+      .hero-cta-row { flex-direction: column; align-items: center; }
+      .btn-glowing, .btn-outline { width: 100%; justify-content: center; }
+      .story-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== Animated Aurora Canvas ===== -->
+  <canvas id="aurora-canvas"></canvas>
+
+  <!-- ===== Film Grain Overlay ===== -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ===== Navigation ===== -->
+  <nav class="nav" id="main-nav">
+    <div class="container nav-inner">
+      <a class="logo" href="index.html">
+        <div class="logo-mark">N</div>
+        <span class="logo-name">NexaShop</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="#story">Story</a>
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#portals">Portals</a>
+        <a class="nav-cta" href="store/index.html"><i class="fas fa-store"></i> Visit Store</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="hero">
+    <!-- Floating ambient cards -->
+    <div class="hero-cards" aria-hidden="true">
+      <div class="float-card fc-1">
+        <i class="fas fa-check-circle" style="color:#86efac"></i>
+        <span>Product added to inventory</span>
+      </div>
+      <div class="float-card fc-2">
+        <i class="fas fa-bag-shopping" style="color:#a78bfa"></i>
+        <span>Cart · 3 items · $127.97</span>
+      </div>
+      <div class="float-card fc-3">
+        <i class="fas fa-chart-line" style="color:#67e8f9"></i>
+        <span>Stock syncing in real-time</span>
+      </div>
+      <div class="float-card fc-4">
+        <i class="fas fa-bolt" style="color:#fcd34d"></i>
+        <span>Zero dependencies · Pure JS</span>
+      </div>
+    </div>
+
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Vanilla JS &nbsp;·&nbsp; LocalStorage &nbsp;·&nbsp; No Frameworks
+    </div>
+
+    <h1 class="hero-title">
+      Built for the<br><em>Modern Web</em>
+    </h1>
+
+    <p class="hero-sub">
+      A full-stack e-commerce engine crafted entirely from scratch — no libraries, no frameworks.
+      Manage your inventory, watch stock sync live, and delight customers with a beautiful storefront.
+    </p>
+
+    <div class="hero-cta-row">
+      <a class="btn-glowing" href="store/index.html">
+        <i class="fas fa-store"></i>
+        <span>Explore the Store</span>
+      </a>
+      <a class="btn-outline" href="admin/index.html">
+        <i class="fas fa-sliders"></i>
+        Admin Dashboard
+      </a>
+    </div>
+
+    <div class="scroll-indicator">
+      <div class="scroll-mouse"><div class="scroll-dot"></div></div>
+      <span>Scroll to discover</span>
+    </div>
+  </section>
+
+  <!-- ===== MARQUEE ===== -->
+  <div class="marquee-section" aria-hidden="true">
+    <div class="marquee-track">
+      <!-- Two identical sets for seamless loop -->
+      <span class="marquee-item"><i class="fas fa-database"></i>LocalStorage Persistence</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-arrows-rotate"></i>Real-Time Stock Sync</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-shield-halved"></i>Form Validation</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-cart-shopping"></i>Live Cart Sidebar</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-mobile-screen"></i>Fully Responsive</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-bolt"></i>Zero Dependencies</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-palette"></i>Dark Glassmorphism UI</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-pen-to-square"></i>Edit &amp; Delete Products</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-database"></i>LocalStorage Persistence</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-arrows-rotate"></i>Real-Time Stock Sync</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-shield-halved"></i>Form Validation</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-cart-shopping"></i>Live Cart Sidebar</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-mobile-screen"></i>Fully Responsive</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-bolt"></i>Zero Dependencies</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-palette"></i>Dark Glassmorphism UI</span>
+      <span class="marquee-sep">✦</span>
+      <span class="marquee-item"><i class="fas fa-pen-to-square"></i>Edit &amp; Delete Products</span>
+      <span class="marquee-sep">✦</span>
+    </div>
+  </div>
+
+  <!-- ===== THE STORY ===== -->
+  <section class="story-section" id="story">
+    <div class="container">
+      <div class="story-inner">
+        <!-- Left: copy -->
+        <div>
+          <p class="story-label reveal">The Vision</p>
+          <h2 class="story-heading reveal reveal-delay-1">
+            Commerce doesn't<br>need a framework.<br>
+            <span class="grad-text">It needs craft.</span>
+          </h2>
+          <p class="story-body reveal reveal-delay-2">
+            Every modern shopping experience buries complexity inside black-box libraries.
+            NexaShop strips it all away — proving that everything you need for a
+            full e-commerce platform already lives inside the browser itself.
+          </p>
+          <p class="story-body reveal reveal-delay-2" style="margin-top:-0.5rem">
+            From the admin who controls inventory, to the customer browsing and checking
+            out — every interaction is a raw, hand-crafted conversation between your code
+            and the browser's localStorage API.
+          </p>
+          <div class="story-stats reveal reveal-delay-3">
+            <div class="stat-box">
+              <div class="stat-num">0</div>
+              <div class="stat-desc">External Dependencies</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">2</div>
+              <div class="stat-desc">Fully Functional Portals</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">100%</div>
+              <div class="stat-desc">Vanilla JavaScript</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">∞</div>
+              <div class="stat-desc">Products Supported</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: timeline -->
+        <div class="story-timeline">
+          <div class="timeline-step reveal reveal-delay-1">
+            <div class="ts-left">
+              <div class="ts-icon"><i class="fas fa-user-shield"></i></div>
+              <div class="ts-line"></div>
+            </div>
+            <div class="ts-content">
+              <div class="ts-step-num">Step 01</div>
+              <div class="ts-title">Admin Builds the Catalog</div>
+              <div class="ts-desc">The admin opens the private dashboard, fills in the product form — name, price, category, stock, image — and clicks Add. The product is instantly serialised into localStorage.</div>
+            </div>
+          </div>
+          <div class="timeline-step reveal reveal-delay-2">
+            <div class="ts-left">
+              <div class="ts-icon"><i class="fas fa-store"></i></div>
+              <div class="ts-line"></div>
+            </div>
+            <div class="ts-content">
+              <div class="ts-step-num">Step 02</div>
+              <div class="ts-title">Customer Discovers the Storefront</div>
+              <div class="ts-desc">The store reads the same localStorage array and renders beautiful, animated product cards. Filters, search, and sorting make exploration effortless.</div>
+            </div>
+          </div>
+          <div class="timeline-step reveal reveal-delay-3">
+            <div class="ts-left">
+              <div class="ts-icon"><i class="fas fa-arrows-rotate"></i></div>
+              <div class="ts-line"></div>
+            </div>
+            <div class="ts-content">
+              <div class="ts-step-num">Step 03</div>
+              <div class="ts-title">Stock Syncs Instantly</div>
+              <div class="ts-desc">Every "Add to Cart" click decrements stock in localStorage immediately. Cards reflect the real remaining quantity. When stock hits zero, the button disables itself.</div>
+            </div>
+          </div>
+          <div class="timeline-step reveal reveal-delay-4">
+            <div class="ts-left">
+              <div class="ts-icon"><i class="fas fa-lock"></i></div>
+            </div>
+            <div class="ts-content">
+              <div class="ts-step-num">Step 04</div>
+              <div class="ts-title">Checkout Completes the Loop</div>
+              <div class="ts-desc">The cart sidebar shows a live subtotal. Checkout clears the cart, finalises stock, and triggers a delightful success animation — closing the commerce loop entirely in-browser.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES BENTO ===== -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <p class="section-eyebrow reveal">What's Inside</p>
+      <h2 class="section-title reveal reveal-delay-1">Every feature,<br><span class="grad-text-2">hand-coded.</span></h2>
+      <p class="section-sub reveal reveal-delay-2">No shortcuts. Every pixel and every logic branch was written deliberately to demonstrate what vanilla JavaScript can truly achieve.</p>
+
+      <div class="bento-grid">
+        <!-- Wide card: live inventory mockup -->
+        <div class="bento-card bc-1 reveal">
+          <div class="bento-icon bi-purple"><i class="fas fa-layer-group"></i></div>
+          <div class="bento-title">localStorage as Your Database</div>
+          <div class="bento-desc">Products, cart state, and stock levels all persist in the browser's localStorage — surviving page refreshes and new tabs without a backend.</div>
+          <div class="bento-glow glow-purple"></div>
+        </div>
+
+        <div class="bento-card bc-2 reveal reveal-delay-1" style="padding: 1.75rem;">
+          <div class="bento-wide-inner">
+            <div style="flex:1">
+              <div class="bento-icon bi-cyan"><i class="fas fa-table-list"></i></div>
+              <div class="bento-title">Live Inventory Table</div>
+              <div class="bento-desc" style="margin-bottom:0">The admin table reflects every change in real time — search, filter by category, and see low-stock warnings at a glance.</div>
+            </div>
+            <div class="mini-table" style="max-width:200px">
+              <div class="mt-header"><span>Product</span><span>$</span><span>Stock</span></div>
+              <div class="mt-row"><span>Headphones</span><span class="mt-price">$349</span><span class="mt-stock s-ok">12</span></div>
+              <div class="mt-row"><span>Sneakers</span><span class="mt-price">$129</span><span class="mt-stock s-ok">30</span></div>
+              <div class="mt-row"><span>Vacuum</span><span class="mt-price">$699</span><span class="mt-stock s-low">5</span></div>
+              <div class="mt-row"><span>Jeans</span><span class="mt-price">$69</span><span class="mt-stock s-out">0</span></div>
+            </div>
+          </div>
+          <div class="bento-glow glow-pink"></div>
+        </div>
+
+        <div class="bento-card bc-3 reveal">
+          <div class="bento-icon bi-pink"><i class="fas fa-cart-shopping"></i></div>
+          <div class="bento-title">Animated Cart Sidebar</div>
+          <div class="bento-desc">A smooth slide-in sidebar with quantity controls, live subtotal, and a secure checkout flow — all synced to localStorage.</div>
+        </div>
+
+        <div class="bento-card bc-4 reveal reveal-delay-1">
+          <div class="bento-icon bi-amber"><i class="fas fa-shield-halved"></i></div>
+          <div class="bento-title">Strict JS Validation</div>
+          <div class="bento-desc">Every form field is validated: no negative prices, no zero stock, no empty names — with inline error messages per field and XSS-safe HTML escaping.</div>
+        </div>
+
+        <div class="bento-card bc-5 reveal reveal-delay-2">
+          <div class="bento-icon bi-green"><i class="fas fa-bolt"></i></div>
+          <div class="bento-title">Real-Time Stock Sync</div>
+          <div class="bento-desc">Stock decrements the instant a customer adds to cart. Cross-tab sync via the <code style="font-size:0.75rem;color:var(--purple-l)">storage</code> event keeps multiple windows aligned.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PORTALS ===== -->
+  <section class="portals-section" id="portals">
+    <div class="container">
+      <p class="section-eyebrow reveal">Two Portals, One Engine</p>
+      <h2 class="section-title reveal reveal-delay-1">Choose your<br><span class="grad-text">destination.</span></h2>
+      <p class="section-sub reveal reveal-delay-2">One codebase, two worlds. The admin controls the data; the customer experiences it. Both live in the same browser.</p>
+
+      <div class="portal-showcase">
+        <!-- Admin Portal -->
+        <a class="portal-card admin reveal" href="admin/index.html">
+          <div>
+            <div class="pc-label">Private Dashboard</div>
+            <div class="pc-icon admin"><i class="fas fa-chart-bar"></i></div>
+          </div>
+          <div>
+            <div class="pc-title">Admin Panel</div>
+            <div class="pc-desc">Your command centre for the store. Add products with images, edit prices, manage stock, search your catalogue, and watch stats update live.</div>
+          </div>
+          <div class="pc-bullets">
+            <div class="pc-bullet"><i class="fas fa-check-circle"></i> Product CRUD with validation</div>
+            <div class="pc-bullet"><i class="fas fa-check-circle"></i> Live stats dashboard</div>
+            <div class="pc-bullet"><i class="fas fa-check-circle"></i> Search, filter &amp; category sort</div>
+            <div class="pc-bullet"><i class="fas fa-check-circle"></i> Demo data loader</div>
+          </div>
+          <div class="pc-cta admin">
+            Open Dashboard <i class="fas fa-arrow-right"></i>
+          </div>
+          <div class="pc-mockup" aria-hidden="true">📊</div>
+        </a>
+
+        <!-- Store Portal -->
+        <a class="portal-card store reveal reveal-delay-1" href="store/index.html">
+          <div>
+            <div class="pc-label">Customer Storefront</div>
+            <div class="pc-icon store"><i class="fas fa-bag-shopping"></i></div>
+          </div>
+          <div>
+            <div class="pc-title">The Store</div>
+            <div class="pc-desc">A beautifully animated product grid that reads directly from the admin's data. Browse, filter, add to cart, and checkout with live stock updates.</div>
+          </div>
+          <div class="pc-bullets">
+            <div class="pc-bullet"><i class="fas fa-check-circle"></i> Animated product grid</div>
+            <div class="pc-bullet"><i class="fas fa-check-circle"></i> Real-time stock badges</div>
+            <div class="pc-bullet"><i class="fas fa-check-circle"></i> Cart sidebar with checkout</div>
+            <div class="pc-bullet"><i class="fas fa-check-circle"></i> Category &amp; search filters</div>
+          </div>
+          <div class="pc-cta store">
+            Visit Store <i class="fas fa-arrow-right"></i>
+          </div>
+          <div class="pc-mockup" aria-hidden="true">🛍️</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TECH ===== -->
+  <section class="tech-section">
+    <div class="container">
+      <div class="tech-inner reveal">
+        <p class="section-eyebrow" style="margin-bottom:0.75rem">Built With</p>
+        <h2 class="tech-title">Nothing but the <span class="grad-text">browser.</span></h2>
+        <p class="tech-desc">Every line of code uses only APIs that ship natively in every modern browser. No build tools. No bundlers. Just open <code style="color:var(--purple-l)">index.html</code> and go.</p>
+        <div class="tech-chips">
+          <span class="tech-chip"><i class="fab fa-html5" style="color:#e34c26"></i> HTML5</span>
+          <span class="tech-chip"><i class="fab fa-css3-alt" style="color:#264de4"></i> CSS3</span>
+          <span class="tech-chip"><i class="fab fa-js" style="color:#f7df1e"></i> Vanilla JS ES6+</span>
+          <span class="tech-chip"><i class="fas fa-database" style="color:var(--purple-l)"></i> localStorage API</span>
+          <span class="tech-chip"><i class="fas fa-eye" style="color:var(--cyan)"></i> IntersectionObserver</span>
+          <span class="tech-chip"><i class="fas fa-paint-brush" style="color:var(--pink)"></i> Canvas 2D</span>
+          <span class="tech-chip"><i class="fas fa-font" style="color:var(--amber)"></i> Google Fonts</span>
+          <span class="tech-chip"><i class="fas fa-icons" style="color:#528dd7"></i> Font Awesome</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FINAL CTA ===== -->
+  <section class="final-cta">
+    <div class="container">
+      <div class="final-cta-inner reveal">
+        <h2 class="final-cta-title">
+          Ready to explore?<br>
+          <span class="grad-text">The store is open.</span>
+        </h2>
+        <p class="final-cta-sub">
+          Start by loading demo data in the admin, then head over to the storefront and add things to your cart — watch the stock count drop in real time.
+        </p>
+        <div class="final-cta-btns">
+          <a class="btn-glowing" href="admin/index.html">
+            <i class="fas fa-sliders"></i>
+            <span>Admin Dashboard</span>
+          </a>
+          <a class="btn-outline" href="store/index.html">
+            <i class="fas fa-store"></i>
+            Browse the Store
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <div class="logo-mark" style="width:28px;height:28px;font-size:0.8rem;">N</div>
+        <span class="footer-copy">NexaShop &copy; 2026 &mdash; Full-Stack Vanilla JS E-Commerce Engine</span>
+      </div>
+      <div class="footer-links">
+        <a href="admin/index.html">Admin</a>
+        <a href="store/index.html">Store</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script>
+    'use strict';
+
+    /* =============================================
+       AURORA CANVAS BACKGROUND
+       Animated colour blobs — simulates a live bg
+       ============================================= */
+    (function initAurora() {
+      const canvas = document.getElementById('aurora-canvas');
+      const ctx    = canvas.getContext('2d');
+
+      const BLOBS = [
+        { r: 124, g: 58,  b: 237, radius: 420, speed: 0.55 },   // purple
+        { r: 236, g: 72,  b: 153, radius: 360, speed: 0.42 },   // pink
+        { r:   6, g: 182, b: 212, radius: 300, speed: 0.38 },   // cyan
+        { r: 139, g: 92,  b: 246, radius: 380, speed: 0.48 },   // violet
+        { r: 245, g: 158, b:  11, radius: 260, speed: 0.30 },   // amber
+      ];
+
+      let blobs = [];
+
+      function resize() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function initBlobs() {
+        blobs = BLOBS.map(b => ({
+          ...b,
+          x:  Math.random() * canvas.width,
+          y:  Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * b.speed,
+          vy: (Math.random() - 0.5) * b.speed,
+          wobble: Math.random() * Math.PI * 2,
+        }));
+      }
+
+      let frame = 0;
+      function draw() {
+        // Deep background fill
+        ctx.fillStyle = '#050510';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        frame++;
+
+        blobs.forEach(blob => {
+          // Gently wobble velocity over time
+          blob.wobble += 0.008;
+          blob.x += blob.vx + Math.sin(blob.wobble) * 0.3;
+          blob.y += blob.vy + Math.cos(blob.wobble) * 0.3;
+
+          // Wrap around screen
+          const pad = blob.radius;
+          if (blob.x < -pad) blob.x = canvas.width + pad;
+          if (blob.x > canvas.width  + pad) blob.x = -pad;
+          if (blob.y < -pad) blob.y = canvas.height + pad;
+          if (blob.y > canvas.height + pad) blob.y = -pad;
+
+          // Draw radial gradient blob
+          const gr = ctx.createRadialGradient(blob.x, blob.y, 0, blob.x, blob.y, blob.radius);
+          gr.addColorStop(0,   `rgba(${blob.r},${blob.g},${blob.b}, 0.18)`);
+          gr.addColorStop(0.5, `rgba(${blob.r},${blob.g},${blob.b}, 0.07)`);
+          gr.addColorStop(1,   `rgba(${blob.r},${blob.g},${blob.b}, 0)`);
+
+          ctx.fillStyle = gr;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        });
+
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      initBlobs();
+      draw();
+      window.addEventListener('resize', () => { resize(); }, { passive: true });
+    })();
+
+
+    /* =============================================
+       SCROLL REVEAL — IntersectionObserver
+       ============================================= */
+    (function initReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    })();
+
+
+    /* =============================================
+       NAVBAR — becomes glass on scroll
+       ============================================= */
+    (function initNav() {
+      const nav = document.getElementById('main-nav');
+      window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 60);
+      }, { passive: true });
+    })();
+
+
+    /* =============================================
+       HERO — subtle parallax on mouse move
+       ============================================= */
+    (function initParallax() {
+      const floatCards = document.querySelectorAll('.float-card');
+      document.addEventListener('mousemove', (e) => {
+        const cx = window.innerWidth  / 2;
+        const cy = window.innerHeight / 2;
+        const dx = (e.clientX - cx) / cx;
+        const dy = (e.clientY - cy) / cy;
+
+        floatCards.forEach((card, i) => {
+          const depth = (i + 1) * 8;
+          card.style.transform = `translate(${dx * depth}px, ${dy * depth}px)`;
+        });
+      });
+    })();
+
+
+    /* =============================================
+       SMOOTH ANCHOR SCROLL for nav links
+       ============================================= */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
